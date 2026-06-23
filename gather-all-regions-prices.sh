@@ -23,11 +23,16 @@ regions=`echo "$regions" | tr -d '\r'`
 echo "$regions" > regions.json
 
 for region in $regions; do
-  echo "Fetching $region"
-  echo "..."
+  outputFile="$tmpdir/$region.json"
+  if [ -f $outputFile ]; then
+    echo "Skipping $region - file already there"
+  else
+    echo "Fetching $region"
+    echo "..."
 
-  ./fetch-region-prices.sh "$region" \
-    > "$tmpdir/$region.json"
+    ./fetch-region-prices.sh "$region" \
+      > "$outputFile"
+  fi
 done
 
 jq -s 'add | sort_by(.price)' "$tmpdir"/*.json > "$OUT"
